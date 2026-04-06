@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Requests collection
+    match /requests/{requestId} {
+      // Only authenticated users can read the requests (the dashboard)
+      allow read: if isAuthenticated();
+      
+      // Publicly writable for the endpoint
+      allow create: if true; 
+      allow update, delete: if false;
+    }
+  }
+}
